@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>會計與財務報表分析 - 智能模擬試題系統</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght=300;400;500;600;700&family=Noto+Sans+TC:wght=300;400;500;700&display=swap');
+        body { 
+            font-family: 'Inter', 'Noto Sans TC', sans-serif; 
+            background-color: #f8fafc; 
+        }
+        .chart-container { 
+            position: relative; 
+            width: 100%; 
+            max-width: 500px; 
+            margin-left: auto; 
+            margin-right: auto; 
+            height: 300px; 
+            max-height: 350px; 
+        }
+        .card-flip { 
+            perspective: 1000px; 
+            cursor: pointer; 
+        }
+        .card-inner { 
+            transition: transform 0.6s; 
+            transform-style: preserve-3d; 
+            position: relative; 
+            height: 320px; 
+        }
+        .card-inner.is-flipped { 
+            transform: rotateY(180deg); 
+        }
+        .card-front, .card-back { 
+            backface-visibility: hidden; 
+            position: absolute; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 100%; 
+            display: flex; 
+            flex-direction: column;
+            align-items: center; 
+            justify-content: center; 
+            padding: 2rem; 
+            text-align: center; 
+            border-radius: 1rem; 
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1); 
+        }
+        .card-back { 
+            transform: rotateY(180deg); 
+            background-color: #f5f3ff; 
+        }
+        .btn-animate { 
+            transition: all 0.2s; 
+        }
+        .btn-animate:active { 
+            transform: scale(0.95); 
+        }
+    </style>
+</head>
+<body class="text-slate-800">
+
+    <div id="app" class="min-h-screen pb-12">
+        <!-- Navigation -->
+        <nav class="bg-white border-b sticky top-0 z-50 px-4 py-3 shadow-sm">
+            <div class="max-w-6xl mx-auto flex justify-between items-center">
+                <div class="flex items-center gap-2 font-bold text-blue-600 text-xl cursor-pointer" onclick="switchView('home')">
+                    <span class="bg-blue-600 text-white p-1.5 rounded-lg text-lg">📝</span>
+                    <span>SmartQuiz <span class="text-xs font-normal text-slate-400">v3.0</span></span>
+                </div>
+                <div class="flex gap-4 items-center">
+                    <button onclick="switchView('editor')" class="text-sm font-semibold text-slate-500 hover:text-blue-600 transition">題庫管理</button>
+                    <button onclick="switchView('home')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold px-4 py-2 rounded-lg transition">首頁</button>
+                </div>
+            </div>
+        </nav>
+
+        <main class="max-w-6xl mx-auto mt-6 px-4">
+            
+            <!-- VIEW: HOME (Inspired by image_3c7124.png) -->
+            <section id="view-home" class="view-section animate-fade-in">
+                <div class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
+                    <div class="flex flex-col lg:flex-row">
+                        <!-- Left Cover Illustration Area -->
+                        <div class="lg:w-1/3 bg-gradient-to-br from-indigo-500 to-purple-600 p-8 flex flex-col items-center justify-center relative overflow-hidden text-white min-h-[300px]">
+                            <div class="absolute -top-10 -left-10 w-44 h-44 bg-white/10 rounded-full blur-2xl"></div>
+                            <div class="absolute -bottom-10 -right-10 w-44 h-44 bg-purple-300/20 rounded-full blur-2xl"></div>
+                            <div class="z-10 text-center flex flex-col items-center">
+                                <div class="w-32 h-32 bg-white/15 rounded-full flex items-center justify-center backdrop-blur-md mb-4 border border-white/20 shadow-inner">
+                                    <span class="text-6xl">📊</span>
+                                </div>
+                                <span class="bg-white/20 px-3 py-1 rounded-full text-xs font-bold tracking-wider uppercase mb-2">學習資源</span>
+                                <p class="text-xs text-indigo-100 italic">Accounting & Financial Analysis</p>
+                            </div>
+                        </div>
+
+                        <!-- Right Info Section from image_3c7124.png -->
+                        <div class="lg:w-2/3 p-6 lg:p-10 flex flex-col justify-between">
+                            <div class="flex flex-col md:flex-row justify-between gap-6">
+                                <div class="flex-1">
+                                    <h1 id="home-title" class="text-2xl lg:text-3xl font-extrabold text-slate-900 mb-4 leading-snug">
+                                        會計與財務報表分析 - 模擬試題
+                                    </h1>
+                                    <div class="flex items-center gap-3 mb-6">
+                                        <div class="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center text-xl shadow-sm border border-amber-200">👩‍🏫</div>
+                                        <div>
+                                            <p id="home-author" class="font-bold text-slate-800">lê thị trang</p>
+                                            <p id="home-date" class="text-xs text-slate-400">📅 06/11/2025</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="flex flex-wrap gap-4 lg:gap-6 mb-6 text-sm text-slate-500 border-y border-slate-100 py-3.5">
+                                        <div class="flex items-center gap-1.5 font-medium">❓ <span id="stat-questions" class="font-bold text-slate-800">45</span> 題目</div>
+                                        <div class="flex items-center gap-1.5 font-medium">📊 <span id="stat-level" class="font-bold text-slate-800">綜合模擬</span></div>
+                                        <div class="flex items-center gap-1.5 font-medium">
+                                            <button onclick="incrementLike()" class="hover:scale-110 active:scale-95 transition flex items-center gap-1 text-rose-500">
+                                                ❤️ <span id="stat-likes" class="font-bold text-slate-800">149</span> 按讚
+                                            </button>
+                                        </div>
+                                        <div class="flex items-center gap-1.5 font-medium">📥 <span id="stat-downloads" class="font-bold text-slate-800">20</span> 測驗次數</div>
+                                    </div>
+
+                                    <div class="mb-6 lg:mb-0">
+                                        <p class="text-xs font-bold text-slate-400 uppercase mb-2">學校機構</p>
+                                        <div class="inline-flex items-center gap-2 bg-emerald-50 text-emerald-700 px-3.5 py-1.5 rounded-full text-xs font-bold border border-emerald-100 shadow-sm">
+                                            🏢 <span id="home-school">Đại học Kinh doanh và Công nghệ Hà Nội</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Share Box from image_3c7124.png -->
+                                <div class="md:w-64 bg-slate-50 p-5 rounded-2xl border border-slate-100 flex flex-col justify-between">
+                                    <div>
+                                        <p class="text-xs font-bold text-slate-500 mb-3 text-center tracking-wider">分享測驗</p>
+                                        <div class="flex justify-center gap-3 mb-5">
+                                            <button onclick="toastShare('Facebook')" class="w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold hover:bg-blue-700 transition shadow-sm hover:scale-105 active:scale-95">f</button>
+                                            <button onclick="toastShare('LinkedIn')" class="w-10 h-10 rounded-full bg-cyan-600 text-white flex items-center justify-center font-bold hover:bg-cyan-700 transition shadow-sm hover:scale-105 active:scale-95">in</button>
+                                            <button onclick="toastShare('X')" class="w-10 h-10 rounded-full bg-black text-white flex items-center justify-center font-bold hover:bg-zinc-900 transition shadow-sm hover:scale-105 active:scale-95">𝕏</button>
+                                        </div>
+                                    </div>
+                                    <div class="space-y-2">
+                                        <button onclick="copyCurrentLink()" class="w-full bg-blue-500 text-white text-xs py-2.5 rounded-xl font-bold hover:bg-blue-600 hover:shadow-md transition btn-animate uppercase tracking-wide">
+                                            🔗 複製連結
+                                        </button>
+                                        <button onclick="showQRCode()" class="w-full bg-purple-600 text-white text-xs py-2.5 rounded-xl font-bold hover:bg-purple-700 hover:shadow-md transition btn-animate uppercase tracking-wide">
+                                            📱 掃描二維碼
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bottom Nav Buttons Area (Directly from image_3c7124.png) -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 border-t border-slate-100">
+                        <button onclick="switchView('flashcards')" class="bg-[#a855f7] hover:bg-[#9333ea] text-white py-4.5 flex items-center justify-center gap-2 font-bold transition border-r border-white/10 btn-animate text-lg shadow-inner">
+                            🗂️ 記憶卡
+                        </button>
+                        <button onclick="switchView('quiz')" class="bg-[#a855f7] hover:bg-[#9333ea] text-white py-4.5 flex items-center justify-center gap-2 font-bold transition border-r border-white/10 btn-animate text-lg">
+                            ▶️ 開始測驗
+                        </button>
+                        <button onclick="exportQuestions()" class="bg-[#15803d] hover:bg-[#166534] text-white py-4.5 flex items-center justify-center gap-2 font-bold transition btn-animate text-lg">
+                            📥 下載題庫
+                        </button>
+                    </div>
+                </div>
+
+                <div class="mt-4 p-4 bg-amber-50 text-amber-700 text-xs text-center rounded-xl border border-amber-100 shadow-sm font-medium">
+                    ⚠️ 此題庫僅供學術交流與複習使用，非正式考題。
+                </div>
+            </section>
+
+            <!-- VIEW: QUIZ -->
+            <section id="view-quiz" class="view-section hidden">
+                <div class="max-w-3xl mx-auto">
+                    <div class="mb-6 flex justify-between items-end">
+                        <div>
+                            <button onclick="switchView('home')" class="text-sm text-blue-600 font-bold hover:underline mb-2 block flex items-center gap-1">
+                                ← 返回首頁
+                            </button>
+                            <h2 class="text-2xl font-bold text-slate-800">測驗模式</h2>
+                            <p class="text-xs text-slate-400 italic">題目已隨機亂序，可按「上一題」回到前面修改答案</p>
+                        </div>
+                        <div class="text-right">
+                            <span id="quiz-progress-text" class="text-sm font-bold text-slate-500">問題 1/45</span>
+                        </div>
+                    </div>
+
+                    <!-- Modern Progress bar -->
+                    <div class="w-full bg-slate-200 h-3 rounded-full mb-8 overflow-hidden shadow-inner">
+                        <div id="quiz-progress-bar" class="bg-gradient-to-r from-purple-500 to-indigo-600 h-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+
+                    <div id="question-card" class="bg-white p-6 md:p-8 rounded-2xl shadow-md border border-slate-200">
+                        <!-- Dynamic Question Card goes here -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW: FLASHCARDS -->
+            <section id="view-flashcards" class="view-section hidden">
+                <div class="max-w-2xl mx-auto">
+                    <div class="mb-6 text-center">
+                        <button onclick="switchView('home')" class="text-sm text-blue-600 font-bold hover:underline mb-2 inline-block">
+                            ← 返回首頁
+                        </button>
+                        <h2 class="text-2xl font-bold text-slate-800">智能記憶卡</h2>
+                        <p class="text-slate-500 text-sm mt-1">點擊卡片翻看答案</p>
+                    </div>
+
+                    <div id="flashcard-container" class="card-flip mb-8" onclick="flipCard()">
+                        <div id="card-inner" class="card-inner">
+                            <div class="card-front bg-white border-2 border-purple-100">
+                                <span class="absolute top-4 right-4 text-xs font-bold text-purple-400 bg-purple-50 px-2 py-1 rounded">問題</span>
+                                <p id="flash-front-text" class="text-lg md:text-xl font-semibold leading-relaxed text-slate-800"></p>
+                            </div>
+                            <div class="card-back border-2 border-purple-200 shadow-lg">
+                                <span class="absolute top-4 right-4 text-xs font-bold text-emerald-500 bg-emerald-50 px-2 py-1 rounded">正確答案</span>
+                                <p id="flash-back-text" class="text-lg md:text-xl font-bold text-purple-800 px-4"></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-between items-center px-4">
+                        <button onclick="prevFlashcard()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-6 py-2.5 rounded-xl font-bold transition btn-animate">上一題</button>
+                        <span id="flash-counter" class="font-bold text-slate-400">1 / 45</span>
+                        <button onclick="nextFlashcard()" class="bg-purple-600 text-white hover:bg-purple-700 px-6 py-2.5 rounded-xl font-bold transition btn-animate">下一題</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW: RESULT -->
+            <section id="view-result" class="view-section hidden text-center">
+                <div class="max-w-2xl mx-auto bg-white p-8 md:p-10 rounded-2xl shadow-xl border border-slate-100 animate-scale-up">
+                    <h2 class="text-3xl font-extrabold text-slate-900 mb-2">完成本次模擬測驗! 🎉</h2>
+                    <p class="text-slate-500 mb-8">下方為您的答題結果數據統計</p>
+                    
+                    <div class="chart-container mb-8">
+                        <canvas id="resultChart"></canvas>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4 mb-8">
+                        <div class="bg-emerald-50 p-4 rounded-2xl border border-emerald-100">
+                            <p class="text-xs font-bold text-emerald-600 uppercase tracking-wider">答對</p>
+                            <p id="score-correct" class="text-3xl font-black text-emerald-700">0</p>
+                        </div>
+                        <div class="bg-rose-50 p-4 rounded-2xl border border-rose-100">
+                            <p class="text-xs font-bold text-rose-600 uppercase tracking-wider">答錯</p>
+                            <p id="score-wrong" class="text-3xl font-black text-rose-700">0</p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <button onclick="switchView('home')" class="flex-1 bg-slate-900 text-white py-3.5 rounded-xl font-bold hover:bg-slate-800 transition shadow-md btn-animate">
+                            返回首頁
+                        </button>
+                        <button onclick="startQuiz()" class="flex-1 bg-purple-600 text-white py-3.5 rounded-xl font-bold hover:bg-purple-700 transition shadow-md btn-animate">
+                            重新測驗 (自動隨機洗牌)
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW: EDITOR -->
+            <section id="view-editor" class="view-section hidden">
+                <div class="max-w-4xl mx-auto">
+                    <h2 class="text-2xl font-bold mb-4 text-slate-800">題庫資料管理</h2>
+                    <div class="bg-white p-6 rounded-2xl shadow-md border border-slate-200">
+                        <p class="text-sm text-slate-500 mb-4 italic">
+                            您可以在下方以 JSON 格式編輯或貼上您的專屬題庫，修改後點選下方按鈕更新即可。
+                        </p>
+                        <textarea id="json-input" class="w-full h-96 p-4 font-mono text-xs bg-slate-900 text-emerald-400 rounded-2xl outline-none focus:ring-2 focus:ring-blue-500 mb-6 shadow-inner"></textarea>
+                        <div class="flex flex-col sm:flex-row gap-3">
+                            <button onclick="updateData()" class="flex-1 bg-blue-600 text-white py-3 rounded-xl font-bold hover:bg-blue-700 transition btn-animate">
+                                更新題庫
+                            </button>
+                            <button onclick="resetToDefault()" class="px-6 py-3 border border-slate-300 rounded-xl font-bold text-slate-700 hover:bg-slate-50 transition btn-animate">
+                                恢復預設題庫
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- QR Code / Share Toast Mockup Modals -->
+    <div id="modal-container" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center hidden" onclick="closeModal()">
+        <div class="bg-white p-6 rounded-2xl max-w-sm w-full mx-4 text-center shadow-2xl relative" onclick="event.stopPropagation()">
+            <h3 id="modal-title" class="text-lg font-bold mb-2">二維碼分享</h3>
+            <div class="bg-slate-50 p-4 rounded-xl inline-block mb-4 border border-slate-100">
+                <img id="qr-image" src="" alt="二維碼" class="w-[150px] h-[150px] mx-auto rounded-lg shadow-sm" onerror="this.src='https://placehold.co/150x150/f1f5f9/475569?text=QR+Code'"/>
+            </div>
+            
+            <div class="text-left bg-blue-50 p-3.5 rounded-xl border border-blue-100 mb-6">
+                <p class="text-[11px] text-blue-800 leading-relaxed font-semibold">
+                    💡 手機開啟說明：
+                </p>
+                <ol class="text-[10px] text-blue-700 list-decimal ml-4 mt-1.5 space-y-1">
+                    <li>請將此 <code>index.html</code> 檔案下載儲存。</li>
+                    <li>直接將 <code>index.html</code> 傳送至手機（例如透過 Zalo, LINE, 微信, 雲端硬碟等）。</li>
+                    <li>在手機上點選開啟（可選擇以 Chrome 或 Safari 瀏覽器打開），即可在手機上<strong>免網路、流暢地進行練習與作答！</strong></li>
+                </ol>
+            </div>
+            <button onclick="closeModal()" class="w-full bg-slate-900 text-white py-2.5 rounded-xl font-bold hover:bg-slate-800 transition">關閉</button>
+        </div>
+    </div>
+
+    <!-- Alert and Toast Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 space-y-2 pointer-events-none"></div>
+
+    <script>
+        // --- DATA & STATE ---
+        const DEFAULT_CONFIG = {
+            title: "會計與財務報表分析 - 模擬試題",
+            author: "lê thị trang",
+            date: "06/11/2025",
+            school: "Đại học Kinh doanh và Công nghệ Hà Nội",
+            likes: 149,
+            downloads: 20
+        };
+
+        const DEFAULT_QUESTIONS = [
+            {
+                q: "1. 財務報表分析的主要目的為何？",
+                options: [
+                    "A. 記錄每日交易",
+                    "B. 評估企業財務狀況與經營績效",
+                    "C. 計算薪資",
+                    "D. 編製發票"
+                ],
+                correct: 1,
+                explain: "財務報表分析最主要的目的，即是評估並了解企業的整體財務健康狀況以及經營績效，提供決策參考。"
+            },
+            {
+                q: "2. 財務報表分析可以幫助使用者了解什麼？",
+                options: [
+                    "A. 企業財務狀況、經營績效與優缺點",
+                    "B. 員工個人能力",
+                    "C. 老闆私人財產",
+                    "D. 公司產品包裝"
+                ],
+                correct: 0,
+                explain: "藉由財務報表分析，使用者能深切評估企業的獲利力、償債力、活動力等，進而挖掘優缺點。"
+            },
+            {
+                q: "3. 資產負債表是表示企業在什麼時間的財務狀況？",
+                options: [
+                    "A. 一段期間",
+                    "B. 某一特定時間點",
+                    "C. 未來五年",
+                    "D. 每日交易"
+                ],
+                correct: 1,
+                explain: "資產負債表反映的是企業在某一特定時間點（通常是期末、年底）的財務靜態結構。"
+            },
+            {
+                q: "4. 資產負債表屬於何種報表？",
+                options: [
+                    "A. 動態報表",
+                    "B. 靜態報表",
+                    "C. 現金報表",
+                    "D. 成本報表"
+                ],
+                correct: 1,
+                explain: "資產負債表揭示特定時點之資產、負債與權益，屬於典型的「靜態報表」。"
+            },
+            {
+                q: "5. 綜合損益表主要反映什麼？",
+                options: [
+                    "A. 某一特定時間點的財務狀況",
+                    "B. 一段期間的經營成果",
+                    "C. 股東名冊",
+                    "D. 存貨明細"
+                ],
+                correct: 1,
+                explain: "綜合損益表是一張記錄某一段會計期間內，企業獲取收益與耗費成本費用的「動態經營成果報表」。"
+            },
+            {
+                q: "6. 現金流量表分為哪三類活動？",
+                options: [
+                    "A. 營業、管理、銷售",
+                    "B. 經營、投資、籌資",
+                    "C. 收入、費用、淨利",
+                    "D. 資產、負債、權益"
+                ],
+                correct: 1,
+                explain: "現金流量表將所有現金之流入流出區分為：營業活動、投資活動、籌資活動（融資活動）。"
+            },
+            {
+                q: "7. 閱讀財務報表時，通常首先要看什麼？",
+                options: [
+                    "A. 會計師查核報告",
+                    "B. 公司廣告",
+                    "C. 員工人數",
+                    "D. 股價新聞"
+                ],
+                correct: 0,
+                explain: "優先閱讀會計師查核意見段，方能確保接下來閱讀的財務報表是否具備公信力與允當表達。"
+            },
+            {
+                q: "8. 下列何者是財務報表分析的限制？",
+                options: [
+                    "A. 可以完全預測未來",
+                    "B. 只反映過去狀況",
+                    "C. 不受會計政策影響",
+                    "D. 可完全取代管理判斷"
+                ],
+                correct: 1,
+                explain: "財報多採用歷史成本，主要反映的是企業過去已發生的交易與經營歷史，不易單純依靠財報預判瞬息萬變的未來。"
+            },
+            {
+                q: "9. 垂直分析又稱為何者？",
+                options: [
+                    "A. 動態分析",
+                    "B. 靜態分析",
+                    "C. 現金分析",
+                    "D. 趨勢分析"
+                ],
+                correct: 1,
+                explain: "垂直分析是在單一財務報表內，比較各項目與基準項目（如資產總額或營業收入）的比重關係，因此又稱「靜態分析」。"
+            },
+            {
+                q: "10. 水平分析又稱為何者？",
+                options: [
+                    "A. 靜態分析",
+                    "B. 動態分析",
+                    "C. 共同比分析",
+                    "D. 內部分析"
+                ],
+                correct: 1,
+                explain: "水平分析比較的是多個相鄰期間之財務數據變動與趨勢，故稱為「動態分析」。"
+            },
+            {
+                q: "11. 比較同一公司不同年度同一項目的變化，屬於何種分析？",
+                options: [
+                    "A. 垂直分析",
+                    "B. 水平分析",
+                    "C. 分錄分析",
+                    "D. 現金分析"
+                ],
+                correct: 1,
+                explain: "比較同一家公司不同時間點（年度、季度）同一欄目金額的變化量或變動率，此乃水平分析手法。"
+            },
+            {
+                q: "12. 將同一年度財務報表中各項目轉為百分比，屬於何種分析？",
+                options: [
+                    "A. 垂直分析",
+                    "B. 水平分析",
+                    "C. 試算分析",
+                    "D. 分錄分析"
+                ],
+                correct: 0,
+                explain: "將財務報表內之各欄目金額除以基礎總和，轉換成所占之共同比百分比，此即為垂直分析。"
+            },
+            {
+                q: "13. 共同比綜合損益表通常以何者為分母？",
+                options: [
+                    "A. 資產總額",
+                    "B. 負債總額",
+                    "C. 營業收入",
+                    "D. 股東權益"
+                ],
+                correct: 2,
+                explain: "共同比綜合損益表之基準計算基礎，通常以「營業收入」（淨額）作為分母百分之百。"
+            },
+            {
+                q: "14. 共同比資產負債表中，資產項目通常以何者為分母？",
+                options: [
+                    "A. 營業收入",
+                    "B. 資產總額",
+                    "C. 銷貨成本",
+                    "D. 淨利"
+                ],
+                correct: 1,
+                explain: "共同比資產負債表中，各資產子項目係以「資產總額」作為對比基礎，即以資產總額為分母。"
+            },
+            {
+                q: "15. 比率分析的優點為何？",
+                options: [
+                    "A. 可以排除公司規模差異，方便比較",
+                    "B. 可以完全預測未來",
+                    "C. 不需要財務資料",
+                    "D. 只適合小公司"
+                ],
+                correct: 0,
+                explain: "透過相對比率指標之計算，可以有效消除大型企業與中小型企業之間的絕對規模差距，使同業間的對比更具客觀性。"
+            },
+            {
+                q: "16. 流動比率公式為何？",
+                options: [
+                    "A. 流動負債 ÷ 流動資產",
+                    "B. 流動資產 ÷ 流動負債",
+                    "C. 存貨 ÷ 流動負債",
+                    "D. 負債 ÷ 權益"
+                ],
+                correct: 1,
+                explain: "流動比率 = 流動資產 / 流動負債，衡量企業短期可用以償還短期債務的比例。"
+            },
+            {
+                q: "17. 甲公司流動資產 $800,000，流動負債 $400,000，流動比率為何？",
+                options: [
+                    "A. 0.5 倍",
+                    "B. 1 倍",
+                    "C. 2 倍",
+                    "D. 4 倍"
+                ],
+                correct: 2,
+                explain: "流動比率 = $800,000 ÷ $400,000 = 2 倍。"
+            },
+            {
+                q: "18. 速動資產的公式為何？",
+                options: [
+                    "A. 流動資產 − 存貨 − 預付費用",
+                    "B. 流動資產 + 存貨",
+                    "C. 資產 − 負債",
+                    "D. 現金 + 固定資產"
+                ],
+                correct: 0,
+                explain: "速動資產是指變現性更強之流動資產，通常需從流動資產中扣除變現較慢的「存貨」與已付款但無法變現的「預付費用」。"
+            },
+            {
+                q: "19. 速動比率公式為何？",
+                options: [
+                    "A. 速動資產 ÷ 流動負債",
+                    "B. 流動資產 ÷ 資產總額",
+                    "C. 負債 ÷ 資產",
+                    "D. 淨利 ÷ 銷貨收入"
+                ],
+                correct: 0,
+                explain: "速動比率 = 速動資產 / 流動負債，精準評估面臨極端清算需求下的即時短期償債能力。"
+            },
+            {
+                q: "20. 甲公司流動資產 $900,000，存貨 $300,000，預付費用 $100,000，流動負債 $250,000，速動比率為何？",
+                options: [
+                    "A. 1 倍",
+                    "B. 2 倍",
+                    "C. 3 倍",
+                    "D. 4 倍"
+                ],
+                correct: 1,
+                explain: "速動資產 = $900,000 − $300,000 − $100,000 = $500,000；速動比率 = $500,000 ÷ $250,000 = 2 倍。"
+            },
+            {
+                q: "21. 營運資金公式為何？",
+                options: [
+                    "A. 流動資產 − 流動負債",
+                    "B. 流動負債 − 流動資產",
+                    "C. 資產 − 權益",
+                    "D. 收入 − 費用"
+                ],
+                correct: 0,
+                explain: "營運資金 = 流動資產 − 流動負債，代表企業日常經營可靈活支配的安全資金。"
+            },
+            {
+                q: "22. 甲公司流動資產 $700,000，流動負債 $450,000，營運資金為何？",
+                options: [
+                    "A. $150,000",
+                    "B. $250,000",
+                    "C. $450,000",
+                    "D. $1,150,000"
+                ],
+                correct: 1,
+                explain: "營運資金 = $700,000 − $450,000 = $250,000。"
+            },
+            {
+                q: "23. 若流動比率上升，但速動比率下降，最可能原因為何？",
+                options: [
+                    "A. 現金增加",
+                    "B. 存貨大量增加",
+                    "C. 負債完全清償",
+                    "D. 應收帳款減少"
+                ],
+                correct: 1,
+                explain: "流動比率上升（包含存貨）但速動比率下降（排除存貨），說明新增的流動資產多堆積於「存貨」之中，代表可能存在滯銷與存貨增加的問題。"
+            },
+            {
+                q: "24. 負債比率公式為何？",
+                options: [
+                    "A. 負債總額 ÷ 資產總額",
+                    "B. 權益總額 ÷ 資產總額",
+                    "C. 淨利 ÷ 資產總額",
+                    "D. 營業收入 ÷ 資產總額"
+                ],
+                correct: 0,
+                explain: "負債比率 = 負債總額 / 資產總額，衡量企業總資金來源中依賴外部債權融資的成數。"
+            },
+            {
+                q: "25. 甲公司負債總額 $600,000，資產總額 $2,000,000，負債比率為何？",
+                options: [
+                    "A. 20%",
+                    "B. 30%",
+                    "C. 40%",
+                    "D. 60%"
+                ],
+                correct: 1,
+                explain: "負債比率 = $600,000 ÷ $2,000,000 = 30%。"
+            },
+            {
+                q: "26. 權益比率公式為何？",
+                options: [
+                    "A. 權益總額 ÷ 資產總額",
+                    "B. 負債總額 ÷ 資產總額",
+                    "C. 淨利 ÷ 權益",
+                    "D. 營業收入 ÷ 權益"
+                ],
+                correct: 0,
+                explain: "權益比率 = 股東權益總額 / 資產總額，表示股東對企業資產總投資所佔比率。"
+            },
+            {
+                q: "27. 若負債比率為 35%，則權益比率為何？",
+                options: [
+                    "A. 35%",
+                    "B. 50%",
+                    "C. 65%",
+                    "D. 100%"
+                ],
+                correct: 2,
+                explain: "會計恆等式下，負債比率與權益比率相加必為 100% (即 1)，故權益比率 = 100% − 35% = 65%。"
+            },
+            {
+                q: "28. 利息保障倍數主要衡量企業什麼能力？",
+                options: [
+                    "A. 支付利息的能力",
+                    "B. 銷售商品的能力",
+                    "C. 管理存貨的能力",
+                    "D. 發放股利的能力"
+                ],
+                correct: 0,
+                explain: "利息保障倍數衡量企業利用當期盈餘支付利息費用的安全邊際，為評估長期債務利息清償能力之核心指標。"
+            },
+            {
+                q: "29. 利息保障倍數公式為何？",
+                options: [
+                    "A. 息稅前純益 ÷ 利息費用",
+                    "B. 利息費用 ÷ 淨利",
+                    "C. 流動資產 ÷ 流動負債",
+                    "D. 負債 ÷ 權益"
+                ],
+                correct: 0,
+                explain: "利息保障倍數 = 息稅前利益 (EBIT) / 利息費用。"
+            },
+            {
+                q: "30. 甲公司淨利 $100,000，所得稅 $30,000，利息費用 $20,000，利息保障倍數為何？",
+                options: [
+                    "A. 5 倍",
+                    "B. 6 倍",
+                    "C. 7.5 倍",
+                    "D. 8 倍"
+                ],
+                correct: 2,
+                explain: "息稅前純益 = $100,000 + $30,000 + $20,000 = $150,000；利息保障倍數 = $150,000 ÷ $20,000 = 7.5 倍。"
+            },
+            {
+                q: "31. 毛利率公式為何？",
+                options: [
+                    "A. 銷貨毛利 ÷ 營業收入",
+                    "B. 營業費用 ÷ 營業收入",
+                    "C. 淨利 ÷ 資產",
+                    "D. 負債 ÷ 資產"
+                ],
+                correct: 0,
+                explain: "毛利率 = 銷貨毛利 / 營業收入，反映產品附加價值及定價與成本控管效率。"
+            },
+            {
+                q: "32. 甲公司營業收入 $1,000,000，銷貨成本 $650,000，毛利率為何？",
+                options: [
+                    "A. 25%",
+                    "B. 30%",
+                    "C. 35%",
+                    "D. 40%"
+                ],
+                correct: 2,
+                explain: "銷貨毛利 = $1,000,000 − $650,000 = $350,000；毛利率 = $350,000 ÷ $1,000,000 = 35%。"
+            },
+            {
+                q: "33. 營業利益率公式為何？",
+                options: [
+                    "A. 營業利益 ÷ 營業收入",
+                    "B. 銷貨成本 ÷ 營業收入",
+                    "C. 淨利 ÷ 權益",
+                    "D. 負債 ÷ 資產"
+                ],
+                correct: 0,
+                explain: "營業利益率 = 營業利益 (EBIT) / 營業收入，專注衡量核心本業之獲利能力。"
+            },
+            {
+                q: "34. 稅前淨利率公式為何？",
+                options: [
+                    "A. 稅前淨利 ÷ 營業收入",
+                    "B. 稅後淨利 ÷ 負債",
+                    "C. 營業費用 ÷ 存貨",
+                    "D. 資產 ÷ 負債"
+                ],
+                correct: 0,
+                explain: "稅前淨利率 = 稅前淨利 / 營業收入，結合了本業經營與營業外投資理財損益之總體考量。"
+            },
+            {
+                q: "35. 總資產報酬率主要衡量什麼？",
+                options: [
+                    "A. 每一元資產創造淨利的能力",
+                    "B. 公司短期償債能力",
+                    "C. 公司支付利息能力",
+                    "D. 公司存貨週轉速度"
+                ],
+                correct: 0,
+                explain: "總資產報酬率衡量企業投入所有資產設備後，能為公司創造盈餘之總效率，不論資金來源為何。"
+            },
+            {
+                q: "36. 總資產報酬率公式為何？",
+                options: [
+                    "A. 淨利 ÷ 平均資產總額",
+                    "B. 淨利 ÷ 平均股東權益",
+                    "C. 股價 ÷ 每股盈餘",
+                    "D. 銷貨成本 ÷ 平均存貨"
+                ],
+                correct: 0,
+                explain: "總資產報酬率 (ROA) = 淨利 / 平均資產總額。分子通常也有加上利息費用以還原息前效果的算法，此處為基礎算法。"
+            },
+            {
+                q: "37. 股東權益報酬率主要衡量什麼？",
+                options: [
+                    "A. 股東投入資本的獲利能力",
+                    "B. 公司存貨管理能力",
+                    "C. 公司短期償債能力",
+                    "D. 公司現金流出速度"
+                ],
+                correct: 0,
+                explain: "股東權益報酬率主要衡量企業運用業主（股東）自有資本產生淨利潤之效率。"
+            },
+            {
+                q: "38. 股東權益報酬率公式為何？",
+                options: [
+                    "A. 淨利 ÷ 平均股東權益",
+                    "B. 淨利 ÷ 平均資產總額",
+                    "C. 銷貨收入 ÷ 資產",
+                    "D. 負債 ÷ 資產"
+                ],
+                correct: 0,
+                explain: "股東權益報酬率 (ROE) = 淨利 / 平均股東權益總額。"
+            },
+            {
+                q: "39. 每股盈餘代表什麼？",
+                options: [
+                    "A. 每一普通股可獲得的盈餘",
+                    "B. 每一股的負債",
+                    "C. 每一股的存貨",
+                    "D. 每一股的現金"
+                ],
+                correct: 0,
+                explain: "每股盈餘 (EPS) 指普通股持有者每一股能分攤到之企業利潤額，是評估個股價值的核心指標。"
+            },
+            {
+                q: "40. 甲公司淨利 $400,000，普通股股數 100,000 股，每股盈餘為何？",
+                options: [
+                    "A. $2",
+                    "B. $3",
+                    "C. $4",
+                    "D. $5"
+                ],
+                correct: 2,
+                explain: "每股盈餘 (EPS) = $400,000 ÷ 100,000 股 = $4。"
+            },
+            {
+                q: "41. 本益比公式為何？",
+                options: [
+                    "A. 股價 ÷ 每股盈餘",
+                    "B. 每股盈餘 ÷ 股價",
+                    "C. 淨利 ÷ 資產",
+                    "D. 負債 ÷ 權益"
+                ],
+                correct: 0,
+                explain: "本益比 (PE Ratio) = 股價 / 每股盈餘 (EPS)，反映投資人願意為每賺一元盈餘支付多少代價。"
+            },
+            {
+                q: "42. 某公司股價 $60，每股盈餘為 $5，本益比為何？",
+                options: [
+                    "A. 10 倍",
+                    "B. 12 倍",
+                    "C. 15 倍",
+                    "D. 20 倍"
+                ],
+                correct: 1,
+                explain: "本益比 = $60 ÷ $5 = 12 倍。"
+            },
+            {
+                q: "43. 應收帳款週轉率主要衡量什麼？",
+                options: [
+                    "A. 收回應收帳款的能力",
+                    "B. 償還長期負債的能力",
+                    "C. 發放股利的能力",
+                    "D. 購買固定資產的能力"
+                ],
+                correct: 0,
+                explain: "應收帳款週轉率衡量賒銷債權的變現和催收效率，週轉率高代表帳款能快速收回。"
+            },
+            {
+                q: "44. 存貨週轉率主要衡量什麼？",
+                options: [
+                    "A. 存貨銷售與週轉速度",
+                    "B. 股東獲利能力",
+                    "C. 支付利息能力",
+                    "D. 負債程度"
+                ],
+                correct: 0,
+                explain: "存貨週轉率衡量銷售存貨的流動速度，高週轉率通常代表存貨積壓風險較低，商品暢銷。"
+            },
+            {
+                q: "45. 營業週期公式為何？",
+                options: [
+                    "A. 應收帳款收現天數 + 存貨週轉天數",
+                    "B. 流動資產 − 流動負債",
+                    "C. 負債比率 + 權益比率",
+                    "D. 淨利 ÷ 資產"
+                ],
+                correct: 0,
+                explain: "營業週期 = 應收帳款收現天數 (Days Sales Outstanding) + 存貨週轉天數 (Days Inventory Outstanding)。"
+            }
+        ];
+
+        let currentData = {
+            config: {...DEFAULT_CONFIG},
+            questions: [...DEFAULT_QUESTIONS]
+        };
+
+        let state = {
+            currentIdx: 0,
+            score: 0,
+            flashIdx: 0,
+            chart: null,
+            autoNextTimeout: null,
+            countdownInterval: null,
+            quizQuestions: [],      // Shuffled quiz questions
+            selectedOptions: [],    // User chosen index for each question
+            isAnsweredList: []      // Answer status list [true/false...]
+        };
+
+        // --- HELPER FUNCTION: SHUFFLE ---
+        function shuffleArray(array) {
+            let currentIndex = array.length, randomIndex;
+            while (currentIndex !== 0) {
+                randomIndex = Math.floor(Math.random() * currentIndex);
+                currentIndex--;
+                [array[currentIndex], array[randomIndex]] = [
+                    array[randomIndex], array[currentIndex]
+                ];
+            }
+            return array;
+        }
+
+        // --- CORE FUNCTIONS ---
+        function initApp() {
+            loadFromStorage();
+            updateDashboard();
+            document.getElementById('json-input').value = JSON.stringify(currentData, null, 2);
+        }
+
+        function switchView(viewId) {
+            clearTimers();
+            document.querySelectorAll('.view-section').forEach(v => v.classList.add('hidden'));
+            document.getElementById(`view-${viewId}`).classList.remove('hidden');
+            
+            if (viewId === 'quiz') startQuiz();
+            if (viewId === 'flashcards') startFlashcards();
+            window.scrollTo(0, 0);
+        }
+
+        function updateDashboard() {
+            document.getElementById('home-title').textContent = currentData.config.title;
+            document.getElementById('home-author').textContent = currentData.config.author;
+            document.getElementById('home-date').textContent = "📅 " + currentData.config.date;
+            document.getElementById('home-school').textContent = currentData.config.school;
+            document.getElementById('stat-questions').textContent = currentData.questions.length;
+            document.getElementById('stat-likes').textContent = currentData.config.likes;
+            document.getElementById('stat-downloads').textContent = currentData.config.downloads;
+        }
+
+        function incrementLike() {
+            currentData.config.likes++;
+            saveToStorage();
+            updateDashboard();
+            showToast("❤️ 感謝您的按讚支持！");
+        }
+
+        function clearTimers() {
+            if (state.autoNextTimeout) {
+                clearTimeout(state.autoNextTimeout);
+                state.autoNextTimeout = null;
+            }
+            if (state.countdownInterval) {
+                clearInterval(state.countdownInterval);
+                state.countdownInterval = null;
+            }
+        }
+
+        // --- STREAMING_CHUNK: Coding quiz logic with previous/next navigation ...
+        // --- QUIZ LOGIC WITH BACK NAVIGATION AND RETENTION ---
+        function startQuiz() {
+            clearTimers();
+            state.quizQuestions = shuffleArray([...currentData.questions]);
+            state.currentIdx = 0;
+            state.score = 0;
+            state.selectedOptions = new Array(state.quizQuestions.length).fill(null);
+            state.isAnsweredList = new Array(state.quizQuestions.length).fill(false);
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            clearTimers();
+            const question = state.quizQuestions[state.currentIdx];
+            const container = document.getElementById('question-card');
+            const total = state.quizQuestions.length;
+            
+            document.getElementById('quiz-progress-text').textContent = `問題 ${state.currentIdx + 1}/${total}`;
+            document.getElementById('quiz-progress-bar').style.width = `${((state.currentIdx + 1) / total) * 100}%`;
+
+            const answered = state.isAnsweredList[state.currentIdx];
+            const chosenIdx = state.selectedOptions[state.currentIdx];
+
+            let optionsHtml = '';
+            question.options.forEach((opt, i) => {
+                let btnStyleClass = 'border-slate-100 hover:border-blue-200 hover:bg-blue-50/50 text-slate-700';
+                let indicatorStyleClass = 'bg-slate-100 text-slate-500';
+
+                if (answered) {
+                    if (i === question.correct) {
+                        btnStyleClass = 'border-emerald-500 bg-emerald-50 text-emerald-800';
+                        indicatorStyleClass = 'bg-emerald-500 text-white';
+                    } else if (i === chosenIdx) {
+                        btnStyleClass = 'border-rose-500 bg-rose-50 text-rose-800';
+                        indicatorStyleClass = 'bg-rose-500 text-white';
+                    } else {
+                        btnStyleClass = 'opacity-40 border-slate-100 text-slate-400';
+                    }
+                }
+
+                optionsHtml += `
+                    <button onclick="checkAnswer(${i})" id="opt-${i}" ${answered ? 'disabled' : ''}
+                            class="w-full text-left p-4 rounded-xl border-2 transition font-medium flex items-center gap-4 mb-3 shadow-sm btn-animate ${btnStyleClass}">
+                        <span class="w-8 h-8 flex items-center justify-center rounded-lg font-bold ${indicatorStyleClass}">${String.fromCharCode(65 + i)}</span>
+                        <span class="flex-1">${opt}</span>
+                    </button>
+                `;
+            });
+
+            container.innerHTML = `
+                <div class="mb-4">
+                    <span class="bg-indigo-50 text-indigo-700 text-xs px-2.5 py-1 rounded-md font-bold">問題 ${state.currentIdx + 1}</span>
+                </div>
+                <h3 class="text-lg md:text-xl font-bold mb-6 text-slate-800 leading-relaxed">${question.q}</h3>
+                <div class="space-y-2">${optionsHtml}</div>
+                
+                <div id="feedback" class="mt-8 ${answered ? '' : 'hidden'} duration-300">
+                    <div id="feedback-box" class="p-5 rounded-2xl border-2 mb-6">
+                        <p id="feedback-title" class="font-extrabold text-lg mb-2"></p>
+                        <p id="feedback-text" class="text-sm leading-relaxed"></p>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center gap-4 mt-8 pt-6 border-t border-slate-100">
+                    <button onclick="prevQuestion()" id="prev-btn" ${state.currentIdx === 0 ? 'disabled' : ''}
+                            class="flex-1 md:flex-initial bg-slate-100 hover:bg-slate-200 text-slate-700 px-6 py-3 rounded-xl font-bold transition btn-animate disabled:opacity-40 disabled:cursor-not-allowed">
+                        ← 上一題
+                    </button>
+                    
+                    <button onclick="nextQuestion()" id="next-btn"
+                            class="flex-1 md:flex-initial bg-slate-900 text-white hover:bg-slate-800 px-6 py-3 rounded-xl font-bold transition btn-animate">
+                        ${state.currentIdx + 1 < total ? '下一題 →' : '查看結果 🎉'}
+                    </button>
+                </div>
+            `;
+
+            if (answered) {
+                showExplanationBlock(chosenIdx === question.correct, question.explain);
+            }
+        }
+
+        function checkAnswer(idx) {
+            if (state.isAnsweredList[state.currentIdx]) return;
+            
+            state.selectedOptions[state.currentIdx] = idx;
+            state.isAnsweredList[state.currentIdx] = true;
+
+            const question = state.quizQuestions[state.currentIdx];
+            const isCorrect = (idx === question.correct);
+
+            question.options.forEach((_, i) => {
+                const btn = document.getElementById(`opt-${i}`);
+                btn.disabled = true;
+                if (i === question.correct) {
+                    btn.className = "w-full text-left p-4 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-800 transition font-medium flex items-center gap-4 mb-3 shadow-sm btn-animate";
+                    btn.querySelector('span').className = "w-8 h-8 flex items-center justify-center rounded-lg font-bold bg-emerald-500 text-white";
+                } else if (i === idx) {
+                    btn.className = "w-full text-left p-4 rounded-xl border-2 border-rose-500 bg-rose-50 text-rose-800 transition font-medium flex items-center gap-4 mb-3 shadow-sm btn-animate";
+                    btn.querySelector('span').className = "w-8 h-8 flex items-center justify-center rounded-lg font-bold bg-rose-500 text-white";
+                } else {
+                    btn.classList.add('opacity-40');
+                }
+            });
+
+            showExplanationBlock(isCorrect, question.explain);
+
+            const nextBtn = document.getElementById('next-btn');
+            const total = state.quizQuestions.length;
+            const isLast = (state.currentIdx + 1 === total);
+            let secondsLeft = 2;
+
+            const btnBaseText = isLast ? '查看結果 🎉' : '下一題 →';
+            nextBtn.innerHTML = `${btnBaseText} (${secondsLeft}s)`;
+
+            state.countdownInterval = setInterval(() => {
+                secondsLeft--;
+                if (secondsLeft > 0) {
+                    nextBtn.innerHTML = `${btnBaseText} (${secondsLeft}s)`;
+                } else {
+                    clearInterval(state.countdownInterval);
+                }
+            }, 1000);
+
+            state.autoNextTimeout = setTimeout(() => {
+                nextQuestion();
+            }, 2000);
+        }
+
+        function showExplanationBlock(isCorrect, explainText) {
+            const feedback = document.getElementById('feedback');
+            const box = document.getElementById('feedback-box');
+            feedback.classList.remove('hidden');
+            
+            if (isCorrect) {
+                box.className = "p-5 rounded-2xl border-2 border-emerald-200 bg-emerald-50 text-emerald-900 shadow-sm";
+                document.getElementById('feedback-title').textContent = "回答正確！ ✨";
+            } else {
+                box.className = "p-5 rounded-2xl border-2 border-rose-200 bg-rose-50 text-rose-900 shadow-sm";
+                document.getElementById('feedback-title').textContent = "回答錯誤！ 💡";
+            }
+            document.getElementById('feedback-text').innerHTML = `<strong>解析：</strong> <br/>${explainText}`;
+        }
+
+        function prevQuestion() {
+            if (state.currentIdx > 0) {
+                clearTimers();
+                state.currentIdx--;
+                renderQuestion();
+            }
+        }
+
+        function nextQuestion() {
+            clearTimers();
+            const total = state.quizQuestions.length;
+            if (state.currentIdx + 1 < total) {
+                state.currentIdx++;
+                renderQuestion();
+            } else {
+                calculateAndShowResults();
+            }
+        }
+
+        function calculateAndShowResults() {
+            clearTimers();
+            
+            state.score = 0;
+            state.quizQuestions.forEach((q, idx) => {
+                if (state.selectedOptions[idx] === q.correct) {
+                    state.score++;
+                }
+            });
+
+            switchView('result');
+            const total = state.quizQuestions.length;
+            const wrong = total - state.score;
+            
+            document.getElementById('score-correct').textContent = state.score;
+            document.getElementById('score-wrong').textContent = wrong;
+
+            if (state.chart) state.chart.destroy();
+            const ctx = document.getElementById('resultChart').getContext('2d');
+            state.chart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['答對', '答錯'],
+                    datasets: [{
+                        data: [state.score, wrong],
+                        backgroundColor: ['#10b981', '#f43f5e'],
+                        borderWidth: 4,
+                        borderColor: '#ffffff',
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { 
+                            position: 'bottom',
+                            labels: {
+                                font: {
+                                    weight: 'bold'
+                                }
+                            }
+                        }
+                    },
+                    cutout: '75%'
+                }
+            });
+        }
+
+        // --- FLASHCARDS LOGIC ---
+        function startFlashcards() {
+            state.flashIdx = 0;
+            renderFlashcard();
+        }
+
+        function flipCard() {
+            document.getElementById('card-inner').classList.toggle('is-flipped');
+        }
+
+        function renderFlashcard() {
+            const question = currentData.questions[state.flashIdx];
+            document.getElementById('card-inner').classList.remove('is-flipped');
+            
+            setTimeout(() => {
+                document.getElementById('flash-front-text').textContent = question.q;
+                document.getElementById('flash-back-text').textContent = question.options[question.correct];
+                document.getElementById('flash-counter').textContent = `${state.flashIdx + 1} / ${currentData.questions.length}`;
+            }, 150);
+        }
+
+        function nextFlashcard() {
+            state.flashIdx = (state.flashIdx + 1) % currentData.questions.length;
+            renderFlashcard();
+        }
+
+        function prevFlashcard() {
+            state.flashIdx = (state.flashIdx - 1 + currentData.questions.length) % currentData.questions.length;
+            renderFlashcard();
+        }
+
+        // --- DATA MANAGEMENT ---
+        function updateData() {
+            try {
+                const newData = JSON.parse(document.getElementById('json-input').value);
+                if (!newData.questions || !Array.isArray(newData.questions)) {
+                    throw new Error("格式錯誤");
+                }
+                currentData = newData;
+                saveToStorage();
+                updateDashboard();
+                showToast("✅ 題庫更新成功！");
+                switchView('home');
+            } catch (e) {
+                alert("JSON 格式不合規，請重試！");
+            }
+        }
+
+        function resetToDefault() {
+            if (confirm("確定要將題庫還原至預設配置嗎？")) {
+                currentData = { config: {...DEFAULT_CONFIG}, questions: [...DEFAULT_QUESTIONS] };
+                document.getElementById('json-input').value = JSON.stringify(currentData, null, 2);
+                saveToStorage();
+                updateDashboard();
+                showToast("↩️ 已重設為預設狀態！");
+                switchView('home');
+            }
+        }
+
+        // --- LOCAL STORAGE ---
+        function saveToStorage() {
+            localStorage.setItem('accounting_quiz_v3_main', JSON.stringify(currentData));
+        }
+
+        function loadFromStorage() {
+            const stored = localStorage.getItem('accounting_quiz_v3_main');
+            if (stored) {
+                try {
+                    currentData = JSON.parse(stored);
+                } catch(e) {
+                    console.error("載入本機資料出錯，重啟預設。", e);
+                }
+            }
+        }
+
+        // --- UTILITY UI FUNCTIONS ---
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = "bg-slate-900 text-white text-xs font-bold px-4 py-3 rounded-xl shadow-xl border border-slate-700 animate-slide-in pointer-events-auto transition-opacity duration-300";
+            toast.textContent = message;
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function copyCurrentLink() {
+            const dummyInput = document.createElement('input');
+            document.body.appendChild(dummyInput);
+            dummyInput.value = window.location.href;
+            dummyInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(dummyInput);
+            showToast("📋 連結已成功複製至剪貼簿！");
+        }
+
+        function showQRCode() {
+            document.getElementById('modal-title').textContent = "掃描二維碼分享";
+            const currentUrl = encodeURIComponent(window.location.href);
+            const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${currentUrl}`;
+            document.getElementById('qr-image').src = qrApiUrl;
+            document.getElementById('modal-container').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('modal-container').classList.add('hidden');
+        }
+
+        function toastShare(platform) {
+            showToast(`🌐 正在啟動 ${platform} 分享程序...`);
+        }
+
+        function exportQuestions() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(currentData, null, 2));
+            const downloadAnchor = document.createElement('a');
+            downloadAnchor.setAttribute("href", dataStr);
+            downloadAnchor.setAttribute("download", "accounting_quiz_data.json");
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            downloadAnchor.remove();
+            showToast("📥 JSON 題庫檔案導出成功！");
+        }
+
+        window.onload = initApp;
+    </script>
+</body>
+</html>
